@@ -1,6 +1,6 @@
 // Static site generator for the SSLAW redesign.  `npm run build` → dist/
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { company, areas, popular, merges, redirects, posts, postMeta, h1 as h1Overrides, patches } from '../src/data/site.mjs';
 import { page, esc, btn, abs, crumbsHtml } from '../src/templates/layout.mjs';
@@ -861,5 +861,25 @@ for (const f of readdirSync(join(ROOT, 'src/public'))) cpSync(join(ROOT, 'src/pu
 // cache-busting version from asset contents
 const v = createHash('md5').update(readFileSync(join(ROOT, 'src/assets/css/main.css')) + readFileSync(join(ROOT, 'src/assets/js/main.js'))).digest('hex').slice(0, 8);
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.html') ? [join(d, e.name)] : []));
-for (const f of walk(DIST)) writeFileSync(f, readFileSync(f, 'utf8').replace(/__V__/g, v));
+// Make every internal URL relative to the page, so the site works from any location:
+// the real domain root, a GitHub Pages project path (…github.io/sslaw/), a sub-folder (/dist/) or a local server.
+const relPrefix = (file) => { const depth = relative(DIST, dirname(file)).split(sep).filter(Boolean).length; return depth ? '../'.repeat(depth) : './'; };
+const relUrl = (u, pre) => (u.startsWith('/') && !u.startsWith('//') ? pre + u.slice(1) : u);
+for (const f of walk(DIST)) {
+  const pre = relPrefix(f);
+  let h = readFileSync(f, 'utf8').replace(/__V__/g, v);
+  h = h.replace(/(\s(?:href|src|action|data-src)=")([^"]*)"/g, (m, a, u) => `${a}${relUrl(u, pre)}"`)
+    .replace(/(\ssrcset=")([^"]*)"/g, (m, a, list) => `${a}${list.split(',').map((x) => x.trim().replace(/^\S+/, (u) => relUrl(u, pre))).join(', ')}"`)
+    .replace(/(http-equiv="refresh" content="0; url=)([^"]*)"/g, (m, a, u) => `${a}${relUrl(u, pre)}"`);
+  if (f === join(DIST, '404.html')) {
+    // GitHub Pages serves 404.html for a missing URL at any depth: point relative links at the site root
+    h = h.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<script>(function(){var p=location.pathname,b='/',i=p.indexOf('/dist/');if(i>-1)b=p.slice(0,i+6);else if(/\\.github\\.io$/.test(location.hostname)){var s=p.split('/')[1];if(s)b='/'+s+'/';}var e=document.createElement('base');e.href=b;document.head.appendChild(e);})();</script>`);
+  }
+  writeFileSync(f, h);
+}
+const cssFile = join(DIST, 'assets/css/main.css');
+writeFileSync(cssFile, readFileSync(cssFile, 'utf8').replace(/url\(\/assets\//g, 'url(../'));
+const mf = join(DIST, 'site.webmanifest');
+writeFileSync(mf, readFileSync(mf, 'utf8').replace(/"\/([^"]*)"/g, '"./$1"'));
+writeFileSync(join(DIST, '.nojekyll'), '');
 console.log(`built ${built.size} pages + ${Object.keys(redirects).length} redirects → dist/`);

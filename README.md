@@ -5,6 +5,13 @@
 
 Готовий сайт лежить у `dist/`. Його можна викласти на будь-який хостинг (Apache, Nginx, Netlify, Cloudflare Pages тощо).
 
+## Перегляд на GitHub Pages
+
+Сайт відкривається з будь-якої адреси: усі посилання всередині нього відносні.
+
+- **Settings → Pages → Source: «Deploy from a branch»** (корінь гілки). Файл `index.html` у корені репозиторію одразу переводить на `dist/`, тобто сайт буде за адресою `https://<user>.github.io/sslaw/dist/`. Файл `.nojekyll` вимикає Jekyll, тому GitHub не показує README замість сайту.
+- **Settings → Pages → Source: «GitHub Actions»** (рекомендовано). Робочий процес `.github/workflows/pages.yml` сам збирає сайт і публікує `dist/` за коротшою адресою `https://<user>.github.io/sslaw/`.
+
 ## Команди
 
 ```bash

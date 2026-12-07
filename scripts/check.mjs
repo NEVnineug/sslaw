@@ -14,10 +14,11 @@ const html = files.filter((f) => f.endsWith('.html'));
 const problems = [];
 const warn = (file, msg) => problems.push(`${'/' + relative(ROOT, file)}: ${msg}`);
 
-const resolve = (url) => {
+const resolve = (url, from) => {
   let p = decodeURIComponent(url.split('#')[0].split('?')[0]);
   if (!p) return true;
-  let f = join(ROOT, p);
+  let f = p.startsWith('/') ? join(ROOT, p) : join(dirname(from), p);
+  if (!f.startsWith(ROOT)) return false;
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
   return existsSync(f);
 };
@@ -31,10 +32,10 @@ for (const f of html) {
     const u = m[1];
     if (/^(https?:|mailto:|tel:|data:|javascript:)/.test(u)) continue;
     if (u.startsWith('#')) { if (u.length > 1 && !ids.has(decodeURIComponent(u.slice(1)))) warn(f, `missing anchor ${u}`); continue; }
-    if (!u.startsWith('/')) { warn(f, `relative url ${u}`); continue; }
-    if (!resolve(u)) warn(f, `broken ${u}`);
+    if (u.startsWith('/') && !f.endsWith('404.html')) warn(f, `root-absolute url ${u} (breaks outside the domain root)`);
+    if (!resolve(u, f)) warn(f, `broken ${u}`);
   }
-  for (const m of s.matchAll(/\ssrcset="([^"]+)"/g)) for (const part of m[1].split(',')) { const u = part.trim().split(/\s+/)[0]; if (u.startsWith('/') && !resolve(u)) warn(f, `broken srcset ${u}`); }
+  for (const m of s.matchAll(/\ssrcset="([^"]+)"/g)) for (const part of m[1].split(',')) { const u = part.trim().split(/\s+/)[0]; if (!/^https?:/.test(u) && !resolve(u, f)) warn(f, `broken srcset ${u}`); }
   if (isRedirect) continue;
   const h1 = (s.match(/<h1[\s>]/g) || []).length;
   if (h1 !== 1) warn(f, `${h1} <h1>`);
