@@ -1,0 +1,19 @@
+{
+  "name": "sslaw-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SSLAW — redesigned static website (юридична компанія, Львів)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "images": "python3 tools/prepare-images.py",
+    "icons": "node tools/make-icons.mjs",
+    "check:browser": "node scripts/check.mjs --browser"
+  },
+  "devDependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2"
+  }
+}
