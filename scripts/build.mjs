@@ -797,13 +797,162 @@ ${contactSection('03')}`;
 }
 
 function notFound() {
+  const links = [
+    ['/послуги/', 'Усі послуги'],
+    ['/консультації/', 'Консультації'],
+    ['/юридичні-послуги-ціни/', 'Ціни'],
+    ['/abonenske_obslugovuvannya/', 'Для бізнесу'],
+    ['/сімейні-справи/', 'Сімейні справи'],
+    ['/кримінальні-справи/', 'Кримінальні справи'],
+    ['/статті/', 'Статті'],
+    ['/контакти/', 'Контакти'],
+  ];
+  const ph = company.phones[0];
   const body = `
-<section class="nf">
-  <div class="wrap nf__in">
-    <p class="nf__code" aria-hidden="true">§ 404</p>
-    <h1 class="nf__t">Сторінку не знайдено</h1>
-    <p class="nf__d">Можливо, вона була перенесена під час оновлення сайту. Скористайтеся пошуком послуг або поверніться на головну.</p>
-    <div class="actions">${btn('Усі послуги', { href: '/послуги/', cls: 'btn btn--gold' })}${btn('На головну', { href: '/', cls: 'btn btn--ghost', ic: null })}</div>
+<style>
+.sl404{position:relative;background:var(--ink);color:var(--on-dark);overflow:hidden;isolation:isolate;padding-block:clamp(3.5rem,7vw,7rem)}
+.sl404::before{content:"";position:absolute;inset:-20% -10% auto auto;width:min(70vw,900px);aspect-ratio:1;background:radial-gradient(closest-side,rgba(184,145,58,.16),transparent 70%);z-index:-1;pointer-events:none}
+.sl404__in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(2.5rem,5vw,5rem);align-items:center}
+.sl404__code{display:inline-flex;align-items:center;gap:.6rem;font:600 .75rem/1.2 var(--ff-body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-pale);margin-bottom:1.25rem}
+.sl404__code b{font:italic 500 1.6rem/1 var(--ff-display);letter-spacing:0;color:var(--gold-lt);text-transform:none}
+.sl404__t{font:600 var(--fs-h1)/1.05 var(--ff-display);color:#FBF6EC;letter-spacing:-.01em}
+.sl404__t em{font-style:italic;font-weight:500;color:var(--gold-pale)}
+.sl404__d{margin-top:1.25rem;max-width:36rem;color:#CFC7BA;font-size:var(--fs-lead)}
+.sl404 .actions{margin-top:1.75rem}
+.sl404__form{display:flex;gap:.6rem;margin-top:2rem;max-width:36rem}
+.sl404__form .search{flex:1;min-width:0}
+.sl404__form .btn{flex:none}
+.sl404__phone{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1.5rem;color:var(--on-dark-muted);font-size:.95rem}
+.sl404__phone .i{color:var(--gold);width:1.1rem}
+.sl404__phone a{color:#FBF6EC;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(216,188,126,.45)}
+.sl404__phone a:hover{border-color:var(--gold)}
+/* illustration */
+.sl404__art{position:relative;width:100%;max-width:580px;justify-self:center}
+.sl404__art svg{width:100%;height:auto;overflow:visible}
+.sl404__sheet{filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.sl404__disp{font-family:var(--ff-display)}
+.sl404__ui{font-family:var(--ff-body)}
+.sl404__stamp{transform-box:fill-box;transform-origin:center;animation:sl404Stamp 1s cubic-bezier(.3,1.4,.5,1) .5s both}
+.sl404__lens{animation:sl404Search 7s ease-in-out infinite}
+.sl404__sign{stroke-dasharray:420;stroke-dashoffset:420;animation:sl404Sign 2.2s ease-out 1.4s forwards}
+.sl404__blank{animation:sl404Blink 2.4s ease-in-out infinite}
+.sl404__note{position:absolute;left:-1.5rem;top:-2.5rem;max-width:15.5rem;padding:1rem 1.1rem;background:var(--ink-3);border:1px solid var(--line-dark);border-left:2px solid var(--gold);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);font-size:.85rem;line-height:1.5;color:#CFC7BA;animation:sl404Float 7s ease-in-out infinite}
+.sl404__note strong{display:block;margin-bottom:.35rem;font:600 .7rem/1.2 var(--ff-body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-pale)}
+@keyframes sl404Stamp{0%{opacity:0;transform:scale(1.7) rotate(-4deg)}60%{opacity:.95;transform:scale(.96) rotate(-14deg)}100%{opacity:.9;transform:scale(1) rotate(-12deg)}}
+@keyframes sl404Search{0%,100%{transform:translate(0,0)}30%{transform:translate(-54px,-118px)}55%{transform:translate(40px,-60px)}80%{transform:translate(-12px,6px)}}
+@keyframes sl404Sign{to{stroke-dashoffset:0}}
+@keyframes sl404Blink{0%,100%{opacity:.35}50%{opacity:.9}}
+@keyframes sl404Float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (max-width:960px){
+  .sl404__in{grid-template-columns:1fr}
+  .sl404__art{order:-1;max-width:420px}
+  .sl404__note{left:auto;right:-.5rem;top:-2rem}
+}
+@media (max-width:560px){
+  .sl404__art{max-width:320px}
+  .sl404__note{display:none}
+  .sl404__form{flex-direction:column}
+  .sl404 .actions .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .sl404 *{animation:none!important}
+  .sl404__sign{stroke-dashoffset:0}
+  .sl404__stamp{opacity:.9;transform:rotate(-12deg)}
+}
+</style>
+<section class="sl404" aria-labelledby="sl404-t">
+  <div class="wrap sl404__in">
+    <div class="sl404__text">
+      <p class="sl404__code"><b aria-hidden="true">§ 404</b>Помилка · сторінку не знайдено</p>
+      <h1 class="sl404__t" id="sl404-t">Цієї сторінки <em>немає в матеріалах справи</em></h1>
+      <p class="sl404__d">Ми уважно переглянули опис документів, але за цією адресою нічого не знайшли. Можливо, сторінку перенесли під час оновлення сайту або в посиланні є помилка. Підкажемо, куди звернутися далі.</p>
+      <div class="actions">${btn('На головну', { href: '/', cls: 'btn btn--gold' })}${btn('Отримати консультацію', { consult: true, cls: 'btn btn--line', ic: null })}</div>
+      <form class="sl404__form" action="/послуги/" method="get" role="search">
+        <label class="search">${icon('search', 'i')}<input type="search" name="q" placeholder="Пошук: розлучення, ДТП, спадщина…" aria-label="Пошук послуги" autocomplete="off"></label>
+        <button class="btn btn--line" type="submit">Знайти</button>
+      </form>
+      <nav class="finder" aria-label="Основні розділи сайту">
+        <p class="finder__t">Основні розділи</p>
+        <ul class="finder__list">${links.map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul>
+      </nav>
+      <p class="sl404__phone">${icon('phone', 'i')}Або опишіть ситуацію юристу: <a href="${ph.href}">${esc(ph.display)}</a></p>
+    </div>
+    <div class="sl404__art" aria-hidden="true">
+      <svg viewBox="0 0 540 560" focusable="false">
+        <defs>
+          <linearGradient id="sl404Gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAD49A"/><stop offset=".55" stop-color="#C9A24F"/><stop offset="1" stop-color="#8E6B27"/></linearGradient>
+          <linearGradient id="sl404Folder" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9C39A"/><stop offset="1" stop-color="#B99A62"/></linearGradient>
+          <radialGradient id="sl404Glass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#FBF8F2" stop-opacity=".06"/></radialGradient>
+          <path id="sl404Ring" d="M0 -47 A47 47 0 1 1 -.01 -47"/>
+        </defs>
+        <!-- folder -->
+        <g transform="rotate(-5 270 300)">
+          <path d="M70 120 h120 l18 -24 h120 l14 24 h128 v360 a6 6 0 0 1 -6 6 h-388 a6 6 0 0 1 -6 -6z" fill="url(#sl404Folder)"/>
+          <text class="sl404__ui" x="214" y="114" font-size="11" font-weight="700" letter-spacing="2" fill="#5E4A22">СПРАВА № 404</text>
+          <path d="M70 140 h400" stroke="#8A6A24" stroke-opacity=".35"/>
+        </g>
+        <!-- sheet: inventory of case documents -->
+        <g class="sl404__sheet" transform="rotate(2.5 270 300)">
+          <rect x="108" y="88" width="320" height="410" rx="3" fill="#FBF8F2"/>
+          <rect x="120" y="100" width="296" height="386" fill="none" stroke="#E1CCB6"/>
+          <g transform="translate(140 132)">
+            <circle r="13" fill="none" stroke="#9B948A" stroke-width="1.2"/>
+            <text class="sl404__disp" y="7" text-anchor="middle" font-size="20" font-weight="600" fill="#8A6A24">§</text>
+          </g>
+          <text class="sl404__ui" x="162" y="128" font-size="10" font-weight="700" letter-spacing="2.4" fill="#5E5850">ОПИС ДОКУМЕНТІВ</text>
+          <text class="sl404__disp" x="162" y="148" font-size="22" font-style="italic" font-weight="500" fill="#1F1D1A">Справа № 404</text>
+          <path d="M136 168 H400" stroke="#1F1D1A" stroke-opacity=".7"/>
+          <g class="sl404__ui" font-size="12.5" fill="#1F1D1A">
+            <text x="138" y="200" fill="#7A5C1E" font-weight="700">1</text><text x="160" y="200">Головна сторінка</text><text x="364" y="200" text-anchor="end" fill="#5E5850">арк. 1</text>
+            <text x="138" y="236" fill="#7A5C1E" font-weight="700">2</text><text x="160" y="236">Послуги</text><text x="364" y="236" text-anchor="end" fill="#5E5850">арк. 2</text>
+            <text x="138" y="272" fill="#7A5C1E" font-weight="700">3</text><text x="160" y="272">Консультації</text><text x="364" y="272" text-anchor="end" fill="#5E5850">арк. 3</text>
+            <text x="138" y="308" fill="#7A5C1E" font-weight="700">4</text><text x="160" y="308">Контакти</text><text x="364" y="308" text-anchor="end" fill="#5E5850">арк. 4</text>
+          </g>
+          <g stroke="#1F1D1A" stroke-opacity=".25" stroke-dasharray="1 4"><path d="M260 200 H322M218 236 H322M246 272 H322M232 308 H322"/></g>
+          <g fill="none" stroke="#B8913A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M378 195 l5 5 l9 -10M378 231 l5 5 l9 -10M378 267 l5 5 l9 -10M378 303 l5 5 l9 -10"/></g>
+          <!-- the missing entry -->
+          <rect class="sl404__blank" x="132" y="326" width="272" height="34" rx="2" fill="#F3ECE1" stroke="#B8913A" stroke-dasharray="5 4"/>
+          <g class="sl404__ui" font-size="12.5"><text x="138" y="348" fill="#7A5C1E" font-weight="700">404</text><text x="168" y="348" fill="#1F1D1A" font-weight="600">Ця сторінка</text><text x="364" y="348" text-anchor="end" fill="#5E5850">—</text><text x="392" y="349" text-anchor="middle" fill="#7A5C1E" font-weight="700" font-size="15">?</text></g>
+          <g stroke="#1F1D1A" stroke-opacity=".12"><path d="M136 392 H400M136 416 H330"/></g>
+          <!-- signature -->
+          <text class="sl404__ui" x="138" y="466" font-size="9.5" letter-spacing="1.6" fill="#5E5850">ПІДПИС</text>
+          <path d="M190 468 H300" stroke="#1F1D1A" stroke-opacity=".35"/>
+          <path class="sl404__sign" d="M196 462 c8 -22 14 -24 14 -8 s6 10 14 -6 c6 -12 10 -8 10 2 s8 6 16 -8 c4 -6 8 -2 6 6 c-2 8 18 2 40 -6" fill="none" stroke="#24221E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <!-- stamp -->
+        <g transform="translate(372 438)">
+          <g class="sl404__stamp">
+            <g fill="none" stroke="#7A5C1E" style="mix-blend-mode:multiply">
+              <circle r="58" stroke-width="3"/>
+              <circle r="38" stroke-width="1.4"/>
+            </g>
+            <text class="sl404__ui" font-size="9.6" font-weight="700" letter-spacing="2.2" fill="#7A5C1E"><textPath href="#sl404Ring">SSLAW · ЮРИДИЧНА КОМПАНІЯ · ЛЬВІВ ·</textPath></text>
+            <text class="sl404__ui" y="-4" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.4" fill="#7A5C1E">НЕ</text>
+            <text class="sl404__ui" y="11" text-anchor="middle" font-size="11" font-weight="700" letter-spacing=".6" fill="#7A5C1E">ЗНАЙДЕНО</text>
+          </g>
+        </g>
+        <!-- fountain pen -->
+        <g transform="translate(18 470) rotate(-28)">
+          <rect x="0" y="-9" width="150" height="18" rx="9" fill="#24221E" stroke="#3A3731"/>
+          <rect x="102" y="-9" width="8" height="18" fill="url(#sl404Gold)"/>
+          <rect x="18" y="-11" width="62" height="4" rx="2" fill="url(#sl404Gold)"/>
+          <path d="M150 -8 L188 0 L150 8 Z" fill="url(#sl404Gold)"/>
+          <path d="M156 0 H186" stroke="#5E4A22" stroke-width="1"/>
+          <circle cx="164" cy="0" r="1.8" fill="#5E4A22"/>
+        </g>
+        <!-- magnifier -->
+        <g class="sl404__lens">
+          <g transform="translate(268 344)">
+            <circle r="46" fill="url(#sl404Glass)" stroke="url(#sl404Gold)" stroke-width="8"/>
+            <circle r="46" fill="none" stroke="#5E4A22" stroke-opacity=".5" stroke-width="1"/>
+            <path d="M-24 -22 a32 32 0 0 1 20 -10" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+            <path d="M33 33 L44 44" stroke="url(#sl404Gold)" stroke-width="10"/>
+            <rect x="44" y="38" width="62" height="16" rx="8" transform="rotate(45 44 46)" fill="#24221E" stroke="#3A3731"/>
+          </g>
+        </g>
+      </svg>
+      <div class="sl404__note"><strong>Резолюція</strong>Сторінку визнано відсутньою. Рекомендовано повернутися на головну або скористатися пошуком послуг.</div>
+    </div>
   </div>
 </section>`;
   built.set('/404/', { noindex: true });
